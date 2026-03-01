@@ -1,0 +1,543 @@
+Nfhs wrestling editable · HTML
+Copy
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFHS Wrestling</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --navy:#0a1f44; --navy-dark:#061530; --red:#cc0000; --red-bright:#e8000a;
+    --white:#fff; --gray:#f4f5f7; --gray2:#e2e4e8; --text:#1a1a2e;
+    --muted:#6b7280; --green:#16a34a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Barlow',sans-serif;background:var(--gray);color:var(--text);}
+
+  /* LOGIN */
+  #login-overlay{position:fixed;inset:0;background:rgba(6,21,48,0.97);z-index:999;display:flex;align-items:center;justify-content:center;}
+  #login-overlay.hidden{display:none;}
+  .login-box{background:white;border-radius:14px;padding:44px 40px;width:360px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.5);}
+  .login-logo{font-size:3rem;margin-bottom:10px;}
+  .login-box h2{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.7rem;text-transform:uppercase;color:var(--navy-dark);margin-bottom:6px;}
+  .login-box p{color:var(--muted);font-size:0.85rem;margin-bottom:28px;}
+  .google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 20px;border:2px solid #dadce0;border-radius:8px;background:white;cursor:pointer;font-family:'Barlow',sans-serif;font-size:0.95rem;font-weight:600;color:#3c4043;transition:background 0.15s,box-shadow 0.15s;}
+  .google-btn:hover{background:#f8f9fa;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
+  .login-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted);font-size:0.8rem;}
+  .login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--gray2);}
+  .viewer-btn{width:100%;padding:10px;border:none;border-radius:8px;background:var(--gray);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.88rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+  .viewer-btn:hover{background:var(--gray2);}
+  #login-error{color:var(--red);font-size:0.82rem;margin-top:12px;min-height:18px;}
+
+  /* ADMIN BAR */
+  #admin-bar{background:#1e1e1e;color:white;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:0.82rem;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+  #admin-bar.hidden{display:none;}
+  .admin-pill{background:var(--red);color:white;font-weight:800;font-size:0.72rem;letter-spacing:2px;padding:3px 10px;border-radius:20px;text-transform:uppercase;}
+  .user-avatar{width:26px;height:26px;border-radius:50%;border:2px solid var(--red);object-fit:cover;vertical-align:middle;}
+
+  /* BUTTONS */
+  .btn{cursor:pointer;border:none;border-radius:5px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;font-size:0.8rem;transition:all 0.15s;}
+  .btn-red{background:var(--red);color:white;} .btn-red:hover{background:#a00;}
+  .btn-green{background:var(--green);color:white;} .btn-green:hover{background:#138a3a;}
+  .btn-gray{background:#444;color:white;} .btn-gray:hover{background:#333;}
+  .btn-sm{padding:4px 10px;font-size:0.72rem;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.hidden{display:none;}
+  .modal{background:white;border-radius:10px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+  .modal-header{background:var(--navy-dark);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:10px 10px 0 0;}
+  .modal-header h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;text-transform:uppercase;letter-spacing:1px;}
+  .modal-close{background:none;border:none;color:white;font-size:1.4rem;cursor:pointer;}
+  .modal-body{padding:20px;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+  .form-group input,.form-group select{width:100%;padding:9px 12px;border:2px solid var(--gray2);border-radius:6px;font-size:0.95rem;font-family:'Barlow',sans-serif;transition:border-color 0.15s;}
+  .form-group input:focus,.form-group select:focus{outline:none;border-color:var(--navy);}
+  .form-row{display:flex;gap:10px;} .form-row .form-group{flex:1;}
+  .modal-footer{padding:16px 20px;border-top:1px solid var(--gray2);display:flex;justify-content:flex-end;gap:10px;}
+
+  /* HEADER */
+  header{background:var(--navy-dark);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.4);}
+  .header-top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:3px solid var(--red);}
+  .logo-wrap{width:52px;height:52px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;}
+  .logo-wrap img{width:52px;height:52px;object-fit:contain;}
+  .logo-hint{display:none;position:absolute;inset:0;background:rgba(0,0,0,0.6);border-radius:4px;color:white;font-size:0.6rem;font-weight:700;text-align:center;align-items:center;justify-content:center;letter-spacing:1px;}
+  .admin-mode .logo-wrap:hover .logo-hint{display:flex;}
+  #logo-file{display:none;}
+  .league-name{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.6rem;color:white;letter-spacing:1px;text-transform:uppercase;line-height:1.1;}
+  .league-name span{display:block;font-size:0.75rem;font-weight:600;color:var(--red-bright);letter-spacing:3px;}
+  .ef{background:none;border:none;font-family:inherit;font-weight:inherit;font-size:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;width:100%;}
+  .admin-mode .ef{border-bottom:2px dashed rgba(255,255,0,0.4);cursor:text;outline:none;}
+  .admin-mode .ef:focus{border-bottom:2px solid yellow;background:rgba(255,255,0,0.08);}
+  nav{display:flex;padding:0 24px;background:var(--navy);}
+  nav button{background:none;border:none;color:rgba(255,255,255,0.65);font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:13px 20px;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;}
+  nav button:hover{color:white;}
+  nav button.active{color:white;border-bottom:3px solid var(--red-bright);}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--navy-dark) 0%,#12264f 50%,var(--navy-dark) 100%);padding:28px 24px;display:flex;align-items:center;gap:20px;border-bottom:4px solid var(--red);position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-30px;right:-20px;width:220px;height:220px;background:var(--red);opacity:0.06;transform:rotate(20deg);border-radius:8px;}
+  .hero-text h1{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:2rem;color:white;text-transform:uppercase;letter-spacing:1px;}
+  .hero-text p{color:rgba(255,255,255,0.55);font-size:0.88rem;margin-top:4px;}
+  .hero-badge{margin-left:auto;background:var(--red);color:white;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:0.8rem;letter-spacing:2px;padding:6px 14px;border-radius:4px;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
+
+  /* CONTAINER */
+  .container{max-width:960px;margin:0 auto;padding:24px 16px;}
+  .tab-content{display:none;} .tab-content.active{display:block;}
+  .section-label{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;padding-left:4px;display:flex;align-items:center;justify-content:space-between;}
+  .add-btn{display:none;background:var(--green);color:white;border:none;border-radius:5px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;cursor:pointer;}
+  .admin-mode .add-btn{display:inline-block;}
+  .row-edit-btns{display:none;gap:4px;margin-left:8px;}
+  .admin-mode .row-edit-btns{display:flex;}
+  .card-edit{display:none;position:absolute;top:6px;right:6px;gap:4px;z-index:10;}
+  .admin-mode .card-edit{display:flex;}
+  .standings-actions{display:none;}
+  .admin-mode .standings-actions{display:table-cell;}
+
+  /* SCORE CARDS */
+  .score-card{background:white;border-radius:8px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);border:1px solid var(--gray2);transition:box-shadow 0.2s;position:relative;}
+  .score-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.12);}
+  .sc-header{background:var(--navy);color:rgba(255,255,255,0.6);font-size:0.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:6px 16px;display:flex;justify-content:space-between;}
+  .st-final{color:#6ee7b7!important;} .st-up{color:rgba(255,255,255,0.5)!important;}
+  .match-row{display:flex;align-items:center;padding:14px 16px;gap:12px;border-bottom:1px solid var(--gray2);}
+  .match-row:last-child{border-bottom:none;}
+  .tn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;color:var(--text);flex:1;text-transform:uppercase;letter-spacing:0.5px;}
+  .tn.w{color:var(--navy-dark);} .tn.l{color:var(--muted);}
+  .sb{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.4rem;min-width:36px;text-align:center;}
+  .sb.w{color:var(--navy-dark);} .sb.l{color:var(--muted);}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;}
+  .dot.h{visibility:hidden;}
+
+  /* SCHEDULE */
+  .sched-card{background:white;border-radius:8px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);border:1px solid var(--gray2);}
+  .sched-hdr{background:var(--navy);color:white;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;display:flex;justify-content:space-between;}
+  .sched-row{display:flex;align-items:center;padding:13px 16px;gap:12px;border-bottom:1px solid var(--gray2);}
+  .sched-row:last-child{border-bottom:none;}
+  .sched-time{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;color:var(--red);min-width:65px;text-transform:uppercase;}
+  .sched-teams{flex:1;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+  .sched-teams .vs{color:var(--muted);font-weight:400;margin:0 6px;}
+  .sched-loc{font-size:0.78rem;color:var(--muted);text-align:right;}
+
+  /* STANDINGS */
+  .st-table{background:white;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);border:1px solid var(--gray2);margin-bottom:20px;width:100%;border-collapse:collapse;}
+  .st-table thead tr{background:var(--navy);color:rgba(255,255,255,0.7);font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+  .st-table thead th{padding:10px 14px;text-align:left;white-space:nowrap;}
+  .st-table thead th:not(:first-child){text-align:center;}
+  .st-table tbody tr{border-bottom:1px solid var(--gray2);transition:background 0.15s;}
+  .st-table tbody tr:hover{background:#f8f9fb;}
+  .st-table tbody tr:last-child{border-bottom:none;}
+  .st-table td{padding:12px 14px;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:600;}
+  .st-table td:not(:first-child){text-align:center;color:var(--muted);}
+  .st-table td:nth-child(2){text-align:left;color:var(--text);}
+  .rn{font-weight:900;font-size:1.1rem;color:var(--muted);} .rn.t{color:var(--red);}
+  .tc{display:flex;align-items:center;gap:10px;}
+  .ti{width:28px;height:28px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:900;color:white;flex-shrink:0;}
+  .pbar-w{min-width:60px;} .pbar{height:4px;background:var(--gray2);border-radius:2px;overflow:hidden;margin-top:4px;}
+  .pbar-f{height:100%;background:var(--red);border-radius:2px;}
+
+  /* ROSTERS */
+  .team-card{background:white;border-radius:10px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,0.09);border:1px solid var(--gray2);}
+  .team-card-hdr{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;background:var(--navy);transition:background 0.15s;user-select:none;}
+  .team-card-hdr:hover{background:#0d2a5e;}
+  .tc-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:900;color:white;flex-shrink:0;}
+  .tc-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:white;text-transform:uppercase;letter-spacing:1px;flex:1;}
+  .tc-meta{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;color:rgba(255,255,255,0.55);letter-spacing:1px;}
+  .tc-arrow{color:rgba(255,255,255,0.7);font-size:1rem;transition:transform 0.25s;margin-left:8px;}
+  .team-card.open .tc-arrow{transform:rotate(180deg);}
+  .team-card-body{display:none;border-top:1px solid var(--gray2);}
+  .team-card.open .team-card-body{display:block;}
+  .roster-add-row{display:none;padding:8px 16px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;align-items:center;justify-content:space-between;}
+  .admin-mode .roster-add-row{display:flex;}
+  .wt-hdr{background:var(--gray);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:6px 18px;border-bottom:1px solid var(--gray2);}
+  .wr-row{display:flex;align-items:center;padding:11px 18px;gap:12px;border-bottom:1px solid var(--gray2);}
+  .wr-row:last-child{border-bottom:none;}
+  .wr-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1rem;color:var(--red);min-width:32px;}
+  .wr-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:0.5px;flex:1;}
+  .wr-rec{font-size:0.82rem;color:var(--muted);font-weight:600;}
+  .wr-grade{font-size:0.78rem;color:var(--muted);background:var(--gray);border-radius:4px;padding:2px 8px;font-weight:600;}
+  .empty-msg{padding:24px;text-align:center;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;letter-spacing:1px;}
+
+  footer{background:var(--navy-dark);color:rgba(255,255,255,0.35);text-align:center;padding:20px;font-size:0.78rem;letter-spacing:1px;border-top:3px solid var(--red);margin-top:20px;}
+  footer strong{color:rgba(255,255,255,0.6);}
+  @media(max-width:600px){.hero-text h1{font-size:1.4rem;}nav button{padding:12px 10px;font-size:0.8rem;}.sched-loc{display:none;}.login-box{padding:32px 24px;width:90%;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-overlay">
+  <div class="login-box">
+    <div class="login-logo">🤼</div>
+    <h2>NFHS Wrestling</h2>
+    <p>Sign in with Google. Admins can edit all content.</p>
+    <button class="google-btn" onclick="signInGoogle()">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Continue with Google
+    </button>
+    <div class="login-divider">or</div>
+    <button class="viewer-btn" onclick="viewOnly()">👁 View Site Without Signing In</button>
+    <div id="login-error"></div>
+  </div>
+</div>
+
+<!-- ADMIN BAR -->
+<div id="admin-bar" class="hidden">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="admin-pill">✏️ Admin Mode</span>
+    <span style="color:#aaa;">Click fields to edit · + to add · 🗑 to delete</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img id="u-avatar" class="user-avatar" src="" alt="">
+    <span id="u-name" style="color:#ccc;font-size:0.8rem;"></span>
+    <button class="btn btn-green btn-sm" onclick="saveAll(this)">💾 Save</button>
+    <button class="btn btn-gray btn-sm" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo-wrap" onclick="triggerLogo()">
+      <img id="logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='4' fill='%230a1f44'/%3E%3Ctext x='26' y='33' text-anchor='middle' fill='white' font-size='13' font-family='Arial' font-weight='bold'%3ENFHS%3C/text%3E%3C/svg%3E" alt="Logo">
+      <div class="logo-hint">CHANGE<br>LOGO</div>
+    </div>
+    <input type="file" id="logo-file" accept="image/*" onchange="uploadLogo(event)">
+    <div class="league-name">
+      <span><input class="ef" id="sub" value="Official" style="width:110px;"></span>
+      <input class="ef" id="title" value="NFHS Wrestling">
+    </div>
+  </div>
+  <nav>
+    <button class="active" onclick="tab('scores',this)">Scores</button>
+    <button onclick="tab('schedule',this)">Schedule</button>
+    <button onclick="tab('standings',this)">Standings</button>
+    <button onclick="tab('rosters',this)">Rosters</button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-text">
+    <h1><input class="ef" id="htitle" value="⟪ 2024–25 Season ⟫" style="font-size:inherit;font-weight:inherit;font-family:inherit;text-transform:uppercase;letter-spacing:1px;min-width:260px;"></h1>
+    <p><input class="ef" id="hsub" value="High School Wrestling · Dual Meets &amp; Tournaments" style="color:rgba(255,255,255,0.55);font-size:0.88rem;min-width:300px;"></p>
+  </div>
+  <div class="hero-badge" onclick="editBadge()"><span id="badge">Live Season</span></div>
+</div>
+
+<div class="container">
+  <div id="tab-scores" class="tab-content active">
+    <div class="section-label">Recent Results <button class="add-btn" onclick="addMatch('final')">+ Add Result</button></div>
+    <div id="scores-list"></div>
+    <div class="section-label" style="margin-top:24px;">Upcoming <button class="add-btn" onclick="addMatch('upcoming')">+ Add Game</button></div>
+    <div id="upcoming-list"></div>
+  </div>
+  <div id="tab-schedule" class="tab-content">
+    <div class="section-label">Full Schedule <button class="add-btn" onclick="addSched()">+ Add Event</button></div>
+    <div id="sched-list"></div>
+  </div>
+  <div id="tab-standings" class="tab-content">
+    <div class="section-label">Division Standings <button class="add-btn" onclick="addTeam()">+ Add Team</button></div>
+    <div id="stand-cont"></div>
+  </div>
+  <div id="tab-rosters" class="tab-content">
+    <div class="section-label">Team Rosters — Click a team to expand <button class="add-btn" onclick="addWrestler(null)">+ Add Wrestler</button></div>
+    <div id="roster-list"></div>
+  </div>
+</div>
+
+<footer>
+  <strong id="footer-text">⟪ NFHS Wrestling ⟫</strong> &nbsp;·&nbsp;
+  <span id="footer-season">2024–25 Season</span> &nbsp;·&nbsp; Powered by NFHS
+</footer>
+
+<!-- MODAL -->
+<div id="modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="m-title">Edit</h3>
+      <button class="modal-close" onclick="closeM()">×</button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-gray" onclick="closeM()">Cancel</button>
+      <button class="btn btn-red" onclick="saveM()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_EMAIL = 'soutira9@gmail.com';
+// ✅ FIXED
+const GOOGLE_CLIENT_ID = '63311280804-ergiedgdephbes3kn8kbd8mu61o5bdso.apps.googleusercontent.com';
+
+const DEF = {
+  scores:[
+    {id:1,date:"Jan 28, 2025",t1:"Lincoln Eagles",s1:42,t2:"Jefferson Bulldogs",s2:24},
+    {id:2,date:"Jan 28, 2025",t1:"Westside Warriors",s1:36,t2:"Northview Titans",s2:30},
+    {id:3,date:"Jan 25, 2025",t1:"Central Hawks",s1:48,t2:"Riverside Bears",s2:18},
+  ],
+  upcoming:[
+    {id:4,date:"Feb 4, 2025",t1:"Lincoln Eagles",t2:"Central Hawks"},
+    {id:5,date:"Feb 4, 2025",t1:"Westside Warriors",t2:"Jefferson Bulldogs"},
+  ],
+  sched:[
+    {id:1,dl:"Tuesday, Feb 4",time:"6:00 PM",teams:"Lincoln Eagles vs Central Hawks",loc:"Lincoln HS Gym"},
+    {id:2,dl:"Tuesday, Feb 4",time:"7:00 PM",teams:"Westside Warriors vs Jefferson Bulldogs",loc:"Westside HS Mat"},
+    {id:3,dl:"Saturday, Feb 8",time:"9:00 AM",teams:"District Championship Tournament",loc:"Central HS"},
+    {id:4,dl:"Tuesday, Jan 28",time:"6:00 PM",teams:"Lincoln Eagles vs Jefferson Bulldogs",loc:"Jefferson HS Gym"},
+  ],
+  stands:[
+    {id:1,abbr:"LE",team:"Lincoln Eagles",color:"#0a1f44",w:8,l:1},
+    {id:2,abbr:"CH",team:"Central Hawks",color:"#7b1fa2",w:7,l:2},
+    {id:3,abbr:"WW",team:"Westside Warriors",color:"#1565c0",w:6,l:3},
+    {id:4,abbr:"NT",team:"Northview Titans",color:"#2e7d32",w:4,l:5},
+    {id:5,abbr:"RB",team:"Riverside Bears",color:"#e65100",w:3,l:6},
+    {id:6,abbr:"JB",team:"Jefferson Bulldogs",color:"#37474f",w:1,l:8},
+  ],
+  rosters:[
+    {id:1,team:"Lincoln Eagles",wt:"106",num:"#1",name:"Marcus Johnson",gr:"10th",rec:"7-2"},
+    {id:2,team:"Lincoln Eagles",wt:"113",num:"#2",name:"Tyler Reed",gr:"9th",rec:"5-4"},
+    {id:3,team:"Lincoln Eagles",wt:"132",num:"#3",name:"Jordan Smith",gr:"12th",rec:"9-0"},
+    {id:4,team:"Lincoln Eagles",wt:"160",num:"#4",name:"Noah Thomas",gr:"12th",rec:"7-2"},
+    {id:5,team:"Lincoln Eagles",wt:"285",num:"#5",name:"Isaiah Davis",gr:"12th",rec:"8-1"},
+    {id:6,team:"Central Hawks",wt:"120",num:"#1",name:"Devon Carter",gr:"11th",rec:"8-1"},
+    {id:7,team:"Central Hawks",wt:"145",num:"#2",name:"Caleb Williams",gr:"11th",rec:"6-3"},
+    {id:8,team:"Central Hawks",wt:"182",num:"#3",name:"Elijah Moore",gr:"11th",rec:"5-4"},
+    {id:9,team:"Westside Warriors",wt:"113",num:"#1",name:"Aiden Cruz",gr:"10th",rec:"6-2"},
+    {id:10,team:"Westside Warriors",wt:"138",num:"#2",name:"Darius King",gr:"11th",rec:"7-1"},
+  ]
+};
+
+let D = JSON.parse(localStorage.getItem('nfhs_d') || 'null') || JSON.parse(JSON.stringify(DEF));
+let isAdmin = false, mCb = null;
+const WTS = ['106','113','120','126','132','138','145','152','160','170','182','195','220','285'];
+
+// AUTH
+function signInGoogle() {
+  if(GOOGLE_CLIENT_ID === 'YOUR_CLIENT_ID_HERE') {
+    document.getElementById('login-error').innerHTML = '⚠️ Google not configured yet — <a href="#" onclick="setupHelp();return false;" style="color:var(--navy);font-weight:600;">see setup steps</a> or continue as viewer below.';
+    return;
+  }
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle });
+  google.accounts.id.prompt();
+}
+function onGoogle(resp) {
+  const p = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+  if(p.email === ADMIN_EMAIL) {
+    isAdmin = true;
+    document.body.classList.add('admin-mode');
+    document.getElementById('admin-bar').classList.remove('hidden');
+    document.getElementById('u-name').textContent = p.name;
+    document.getElementById('u-avatar').src = p.picture;
+  }
+  document.getElementById('login-overlay').classList.add('hidden');
+  renderAll();
+}
+function viewOnly() { document.getElementById('login-overlay').classList.add('hidden'); }
+function logout() {
+  isAdmin = false;
+  document.body.classList.remove('admin-mode');
+  document.getElementById('admin-bar').classList.add('hidden');
+  document.getElementById('login-overlay').classList.remove('hidden');
+}
+function setupHelp() {
+  alert('HOW TO SET UP GOOGLE LOGIN:\n\n1. Go to console.cloud.google.com\n2. Create a new project (it\'s free)\n3. Go to "APIs & Services" → "Credentials"\n4. Click "Create Credentials" → "OAuth 2.0 Client ID"\n5. Choose "Web application"\n6. Under "Authorized JavaScript origins" add your website URL\n   (add http://localhost for local testing)\n7. Click Create — copy the Client ID shown\n8. Open this HTML file in a text editor (Notepad, VS Code, etc.)\n9. Find the line: YOUR_CLIENT_ID_HERE\n10. Replace it with your actual Client ID\n11. Save and re-upload the file\n\nYour admin email is already set to:\n' + ADMIN_EMAIL);
+}
+
+// SAVE
+function saveAll(btn) {
+  localStorage.setItem('nfhs_d', JSON.stringify(D));
+  document.getElementById('footer-text').textContent = '⟪ ' + document.getElementById('title').value + ' ⟫';
+  btn.textContent = '✅ Saved!';
+  setTimeout(()=>btn.textContent='💾 Save', 2000);
+}
+
+// NAV
+function tab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// LOGO
+function triggerLogo() { if(isAdmin) document.getElementById('logo-file').click(); }
+function uploadLogo(e) {
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader(); r.onload=ev=>{document.getElementById('logo').src=ev.target.result;localStorage.setItem('nfhs_logo',ev.target.result);}; r.readAsDataURL(f);
+}
+function editBadge(){if(!isAdmin)return;const v=prompt('Badge text:',document.getElementById('badge').textContent);if(v!==null)document.getElementById('badge').textContent=v;}
+
+// MODAL
+function openM(title,html,fn){document.getElementById('m-title').textContent=title;document.getElementById('m-body').innerHTML=html;mCb=fn;document.getElementById('modal').classList.remove('hidden');}
+function closeM(){document.getElementById('modal').classList.add('hidden');mCb=null;}
+function saveM(){if(mCb)mCb();}
+function gv(id){return document.getElementById(id).value.trim();}
+
+// RENDER ALL
+function renderAll(){rScores();rSched();rStands();rRosters();}
+
+// SCORES
+function rScores(){
+  document.getElementById('scores-list').innerHTML = D.scores.map(m=>`
+    <div class="score-card">
+      <div class="card-edit">
+        <button class="btn btn-red btn-sm" onclick="editMatch(${m.id},'final')">✏️</button>
+        <button class="btn btn-gray btn-sm" onclick="delScore(${m.id})">🗑</button>
+      </div>
+      <div class="sc-header"><span>Dual Meet · ${m.date}</span><span class="st-final">⬤ Final</span></div>
+      <div class="match-row"><div class="dot ${m.s1>m.s2?'':'h'}"></div><div class="tn ${m.s1>m.s2?'w':'l'}">${m.t1}</div><div class="sb ${m.s1>m.s2?'w':'l'}">${m.s1}</div></div>
+      <div class="match-row"><div class="dot ${m.s2>m.s1?'':'h'}"></div><div class="tn ${m.s2>m.s1?'w':'l'}">${m.t2}</div><div class="sb ${m.s2>m.s1?'w':'l'}">${m.s2}</div></div>
+    </div>`).join('');
+  document.getElementById('upcoming-list').innerHTML = D.upcoming.map(m=>`
+    <div class="score-card">
+      <div class="card-edit">
+        <button class="btn btn-red btn-sm" onclick="editMatch(${m.id},'up')">✏️</button>
+        <button class="btn btn-gray btn-sm" onclick="delUp(${m.id})">🗑</button>
+      </div>
+      <div class="sc-header"><span>Dual Meet · ${m.date}</span><span class="st-up">Upcoming</span></div>
+      <div class="match-row"><div class="dot h"></div><div class="tn">${m.t1}</div><div class="sb" style="color:var(--muted);font-size:1rem;">vs</div></div>
+      <div class="match-row"><div class="dot h"></div><div class="tn">${m.t2}</div><div></div></div>
+    </div>`).join('');
+}
+function delScore(id){if(!confirm('Delete?'))return;D.scores=D.scores.filter(m=>m.id!==id);rScores();}
+function delUp(id){if(!confirm('Delete?'))return;D.upcoming=D.upcoming.filter(m=>m.id!==id);rScores();}
+function mForm(m){return `<div class="form-group"><label>Date</label><input id="fd" value="${m?m.date:''}"></div>
+  <div class="form-row"><div class="form-group"><label>Team 1</label><input id="ft1" value="${m?m.t1:''}"></div><div class="form-group"><label>Score 1</label><input id="fs1" type="number" value="${m?m.s1:''}"></div></div>
+  <div class="form-row"><div class="form-group"><label>Team 2</label><input id="ft2" value="${m?m.t2:''}"></div><div class="form-group"><label>Score 2</label><input id="fs2" type="number" value="${m?m.s2:''}"></div></div>`;}
+function uForm(m){return `<div class="form-group"><label>Date</label><input id="ud" value="${m?m.date:''}"></div>
+  <div class="form-group"><label>Team 1</label><input id="ut1" value="${m?m.t1:''}"></div>
+  <div class="form-group"><label>Team 2</label><input id="ut2" value="${m?m.t2:''}"></div>`;}
+function addMatch(type){
+  if(type==='final') openM('Add Result',mForm(null),()=>{D.scores.push({id:Date.now(),date:gv('fd'),t1:gv('ft1'),s1:+gv('fs1'),t2:gv('ft2'),s2:+gv('fs2')});rScores();closeM();});
+  else openM('Add Upcoming',uForm(null),()=>{D.upcoming.push({id:Date.now(),date:gv('ud'),t1:gv('ut1'),t2:gv('ut2')});rScores();closeM();});
+}
+function editMatch(id,type){
+  if(type==='final'){const m=D.scores.find(x=>x.id===id);openM('Edit Result',mForm(m),()=>{Object.assign(m,{date:gv('fd'),t1:gv('ft1'),s1:+gv('fs1'),t2:gv('ft2'),s2:+gv('fs2')});rScores();closeM();});}
+  else{const m=D.upcoming.find(x=>x.id===id);openM('Edit Game',uForm(m),()=>{Object.assign(m,{date:gv('ud'),t1:gv('ut1'),t2:gv('ut2')});rScores();closeM();});}
+}
+
+// SCHEDULE
+function rSched(){
+  const g={};D.sched.forEach(s=>{if(!g[s.dl])g[s.dl]=[];g[s.dl].push(s);});
+  document.getElementById('sched-list').innerHTML=Object.entries(g).map(([dl,items])=>`
+    <div class="sched-card">
+      <div class="sched-hdr"><span>${dl}</span><span>${items.length} Event${items.length>1?'s':''}</span></div>
+      ${items.map(s=>`<div class="sched-row">
+        <div class="sched-time">${s.time}</div>
+        <div class="sched-teams">${s.teams.replace(' vs ',' <span class="vs">vs</span> ')}</div>
+        <div class="sched-loc">${s.loc}</div>
+        <div class="row-edit-btns">
+          <button class="btn btn-red btn-sm" onclick="editSched(${s.id})">✏️</button>
+          <button class="btn btn-gray btn-sm" onclick="delSched(${s.id})">🗑</button>
+        </div>
+      </div>`).join('')}
+    </div>`).join('');
+}
+function delSched(id){if(!confirm('Delete?'))return;D.sched=D.sched.filter(s=>s.id!==id);rSched();}
+function sForm(s){return `<div class="form-group"><label>Date Label (e.g. Tuesday, Feb 4)</label><input id="sd" value="${s?s.dl:''}"></div>
+  <div class="form-group"><label>Time</label><input id="st" value="${s?s.time:''}"></div>
+  <div class="form-group"><label>Teams / Event Name</label><input id="ste" value="${s?s.teams:''}"></div>
+  <div class="form-group"><label>Location</label><input id="sl" value="${s?s.loc:''}"></div>`;}
+function addSched(){openM('Add Event',sForm(null),()=>{D.sched.push({id:Date.now(),dl:gv('sd'),time:gv('st'),teams:gv('ste'),loc:gv('sl')});rSched();closeM();});}
+function editSched(id){const s=D.sched.find(x=>x.id===id);openM('Edit Event',sForm(s),()=>{Object.assign(s,{dl:gv('sd'),time:gv('st'),teams:gv('ste'),loc:gv('sl')});rSched();closeM();});}
+
+// STANDINGS
+function rStands(){
+  const sorted=[...D.stands].sort((a,b)=>(b.w/(b.w+b.l||1))-(a.w/(a.w+a.l||1)));
+  document.getElementById('stand-cont').innerHTML=`<table class="st-table">
+    <thead><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>Pct</th><th>Pts</th><th class="standings-actions">Actions</th></tr></thead>
+    <tbody>${sorted.map((t,i)=>{
+      const p=t.w+t.l>0?(t.w/(t.w+t.l)).toFixed(3):'.000';
+      return `<tr>
+        <td><span class="rn ${i<3?'t':''}">${i+1}</span></td>
+        <td><div class="tc"><div class="ti" style="background:${t.color}">${t.abbr}</div>${t.team}</div></td>
+        <td>${t.w}</td><td>${t.l}</td>
+        <td><div class="pbar-w">${p}<div class="pbar"><div class="pbar-f" style="width:${Math.round(parseFloat(p)*100)}%"></div></div></div></td>
+        <td>${t.w*2}</td>
+        <td class="standings-actions"><div style="display:flex;gap:4px;justify-content:center;">
+          <button class="btn btn-red btn-sm" onclick="editTeam(${t.id})">✏️</button>
+          <button class="btn btn-gray btn-sm" onclick="delTeam(${t.id})">🗑</button>
+        </div></td>
+      </tr>`;}).join('')}
+    </tbody></table>`;
+}
+function delTeam(id){if(!confirm('Delete team?'))return;D.stands=D.stands.filter(t=>t.id!==id);rStands();rRosters();}
+function tForm(t){return `<div class="form-group"><label>Team Name</label><input id="tn" value="${t?t.team:''}"></div>
+  <div class="form-row"><div class="form-group"><label>Abbreviation</label><input id="ta" value="${t?t.abbr:''}" maxlength="3"></div><div class="form-group"><label>Color</label><input id="tc" type="color" value="${t?t.color:'#0a1f44'}"></div></div>
+  <div class="form-row"><div class="form-group"><label>Wins</label><input id="tw" type="number" value="${t?t.w:0}"></div><div class="form-group"><label>Losses</label><input id="tl" type="number" value="${t?t.l:0}"></div></div>`;}
+function addTeam(){openM('Add Team',tForm(null),()=>{D.stands.push({id:Date.now(),team:gv('tn'),abbr:gv('ta').toUpperCase(),color:gv('tc'),w:+gv('tw'),l:+gv('tl')});rStands();rRosters();closeM();});}
+function editTeam(id){const t=D.stands.find(x=>x.id===id);openM('Edit Team',tForm(t),()=>{Object.assign(t,{team:gv('tn'),abbr:gv('ta').toUpperCase(),color:gv('tc'),w:+gv('tw'),l:+gv('tl')});rStands();rRosters();closeM();});}
+
+// ROSTERS (per-team toggle)
+function rRosters(){
+  const teams=[...D.stands.map(t=>t.team)];
+  D.rosters.forEach(w=>{if(!teams.includes(w.team))teams.push(w.team);});
+  document.getElementById('roster-list').innerHTML=teams.map(tname=>{
+    const ti=D.stands.find(t=>t.team===tname);
+    const color=ti?ti.color:'#0a1f44', abbr=ti?ti.abbr:tname.substring(0,2).toUpperCase();
+    const wrestlers=D.rosters.filter(w=>w.team===tname);
+    const byWt={};
+    wrestlers.forEach(w=>{if(!byWt[w.wt])byWt[w.wt]=[];byWt[w.wt].push(w);});
+    const wtSecs=Object.entries(byWt).sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([wt,ws])=>`
+      <div class="wt-hdr">${wt==='285'?'285 lbs — Heavyweight':wt+' lbs'}</div>
+      ${ws.map(w=>`<div class="wr-row">
+        <div class="wr-num">${w.num}</div>
+        <div class="wr-name">${w.name}</div>
+        <div class="wr-grade">${w.gr}</div>
+        <div class="wr-rec">${w.rec}</div>
+        <div class="row-edit-btns">
+          <button class="btn btn-red btn-sm" onclick="editWrestler(${w.id})">✏️</button>
+          <button class="btn btn-gray btn-sm" onclick="delWrestler(${w.id})">🗑</button>
+        </div>
+      </div>`).join('')}`).join('');
+    const esc=tname.replace(/'/g,"\\'");
+    return `<div class="team-card" id="tc-${tname.replace(/\W/g,'-')}">
+      <div class="team-card-hdr" onclick="toggleTeam(this)">
+        <div class="tc-icon" style="background:${color}">${abbr}</div>
+        <div class="tc-name">${tname}</div>
+        <div class="tc-meta">${wrestlers.length} Wrestler${wrestlers.length!==1?'s':''}</div>
+        <span class="tc-arrow">▼</span>
+      </div>
+      <div class="team-card-body">
+        <div class="roster-add-row">
+          <span style="font-size:0.8rem;color:var(--green);font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;">ADD TO ${tname.toUpperCase()}</span>
+          <button class="btn btn-green btn-sm" onclick="addWrestler('${esc}')">+ Add Wrestler</button>
+        </div>
+        ${wrestlers.length>0?wtSecs:'<div class="empty-msg">No wrestlers added yet</div>'}
+      </div>
+    </div>`;}).join('');
+}
+function toggleTeam(hdr){hdr.closest('.team-card').classList.toggle('open');}
+function delWrestler(id){if(!confirm('Delete?'))return;D.rosters=D.rosters.filter(w=>w.id!==id);rRosters();}
+function wForm(w,pre){
+  const teams=[...new Set([...D.stands.map(t=>t.team),...D.rosters.map(r=>r.team)])];
+  return `<div class="form-group"><label>Team</label><select id="wteam">${teams.map(t=>`<option ${(w?w.team:pre)===t?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="form-row"><div class="form-group"><label>Weight Class</label><select id="wwt">${WTS.map(c=>`<option value="${c}" ${w&&w.wt===c?'selected':''}>${c}${c==='285'?' (HW)':''} lbs</option>`).join('')}</select></div>
+  <div class="form-group"><label>Number</label><input id="wnum" value="${w?w.num:''}" placeholder="#1"></div></div>
+  <div class="form-group"><label>Full Name</label><input id="wname" value="${w?w.name:''}"></div>
+  <div class="form-row"><div class="form-group"><label>Grade</label><select id="wgr">${['9th','10th','11th','12th'].map(g=>`<option ${w&&w.gr===g?'selected':''}>${g}</option>`).join('')}</select></div>
+  <div class="form-group"><label>Record (W-L)</label><input id="wrec" value="${w?w.rec:''}" placeholder="7-2"></div></div>`;}
+function addWrestler(team){openM('Add Wrestler',wForm(null,team||D.stands[0]?.team||''),()=>{D.rosters.push({id:Date.now(),team:gv('wteam'),wt:gv('wwt'),num:gv('wnum'),name:gv('wname'),gr:gv('wgr'),rec:gv('wrec')});rRosters();closeM();});}
+function editWrestler(id){const w=D.rosters.find(x=>x.id===id);openM('Edit Wrestler',wForm(w,null),()=>{Object.assign(w,{team:gv('wteam'),wt:gv('wwt'),num:gv('wnum'),name:gv('wname'),gr:gv('wgr'),rec:gv('wrec')});rRosters();closeM();});}
+
+// INIT
+(function init(){
+  const lg=localStorage.getItem('nfhs_logo');
+  if(lg) document.getElementById('logo').src=lg;
+  renderAll();
+  document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeM();});
+})();
+</script>
+</body>
+</html>
